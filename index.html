@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pneumonia Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        input { margin: 20px; }
+        img { max-width: 300px; margin-top: 20px; border: 1px solid #ccc; padding: 5px; }
+        #result { font-size: 18px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>AI-Powered Pneumonia Detection</h1>
+    <input type="file" id="imageInput" accept="image/*"><br>
+    <button onclick="uploadImage()">Predict</button>
+
+    <div>
+        <img id="preview" src="" alt="Image Preview">
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        function uploadImage() {
+            let fileInput = document.getElementById('imageInput');
+            if (fileInput.files.length === 0) {
+                alert("Please select an image first.");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let formData = new FormData();
+            formData.append("image", file);
+
+            // Show preview
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview').src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+
+            fetch("http://127.0.0.1:5000/predict", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('result').innerHTML =
+                    `Prediction: ${data.Prediction} <br> Confidence: ${(data.Confidence * 100).toFixed(2)}%`;
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Error while predicting.");
+            });
+        }
+    </script>
+
+</body>
+</html>
